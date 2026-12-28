@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>แจ้งรถทำผิดกฎ</title>
+<meta name="description" content="ส่งรูปหรือคลิป อ่านทะเบียน แล้วร่างเรื่องแจ้งตำรวจหรือขนส่ง">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5c518">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#eceef0;--card:#fff;--ink:#15181b;--soft:#59626b;--line:#cdd3d8;--sign:#f5c518;--on-sign:#15181b;--warn-bg:#fff4c9;--warn-ink:#5c4700;--bad:#b3261e;--good:#17693a}
+@media(prefers-color-scheme:dark){:root{--bg:#121517;--card:#1d2225;--ink:#eef1f3;--soft:#a5afb7;--line:#3a4349;--warn-bg:#3b3110;--warn-ink:#ffe48a;--bad:#ff9a91;--good:#83d8a3}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "IBM Plex Sans Thai",Sarabun,system-ui,sans-serif;padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))}
+header{background:var(--sign);color:var(--on-sign);padding:calc(.75rem + env(safe-area-inset-top)) 1rem 0}
+.wrap,header>*{max-width:34rem;margin-inline:auto}
+h1{font-size:1.25rem;font-weight:700;margin:0 auto .5rem}
+nav{display:flex;gap:.25rem}
+nav button{flex:1;min-height:2.75rem;border:0;background:none;color:inherit;font:600 1rem/1 inherit;font-family:inherit;border-bottom:4px solid transparent;cursor:pointer}
+nav button[aria-current=page]{border-color:var(--on-sign)}
+.wrap{padding:1rem;display:grid;gap:1rem}
+section{background:var(--card);border-radius:.75rem;padding:1rem;display:grid;gap:.75rem;min-width:0}
+h2{font-size:1.125rem;font-weight:700;margin:0;line-height:1.4}
+p{margin:0}.soft{color:var(--soft);font-size:.9375rem}
+button,.btn{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.5rem 1rem;border-radius:.5rem;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:1rem;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--sign);border-color:var(--sign);color:var(--on-sign)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.small{min-height:2.75rem;padding:.25rem .875rem;font-size:.9375rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>.btn{flex:1 1 9rem}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+label.f{display:grid;gap:.25rem;font-weight:600;font-size:.9375rem;min-width:0}
+input,select,textarea{width:100%;min-width:0;min-height:3rem;font:400 1rem/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:.5rem;padding:.5rem .75rem}
+textarea{resize:vertical}
+input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;pointer-events:none}
+input[type=file]:focus-visible+.btn{outline:3px solid #2f7de1;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem}
+.shot{position:relative;aspect-ratio:4/3;border-radius:.5rem;overflow:hidden;background:#000}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot button{position:absolute;top:0;right:0;width:2.75rem;height:2.75rem;border:0;background:none;padding:.375rem;cursor:pointer}
+.shot button span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:1.125rem;line-height:1}
+video{width:100%;max-height:60vh;border-radius:.5rem;background:#000;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{min-height:2.75rem;padding:.375rem .875rem;border-radius:.5rem;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:1rem;line-height:1.35;text-align:left;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:var(--on-sign);font-weight:600}
+/* ป้ายทะเบียน: ช่องกรอกหน้าตาเหมือนป้ายจริง เทียบกับภาพที่ตัดมาได้ทันที */
+.plate{background:#fff;color:#111;border:3px solid #111;border-radius:.625rem;padding:.5rem;display:grid;justify-items:center;max-width:20rem;width:100%;margin-inline:auto}
+.plate input{border:0;background:none;color:#111;text-align:center;font-weight:700;font-size:2.25rem;line-height:1.2;padding:0;min-height:3.5rem}
+.plate input::placeholder{color:#a9a9a9}
+.plate select{border:0;background-color:transparent;color:#111;text-align:center;text-align-last:center;font-weight:600;min-height:2.75rem;padding:.25rem;color-scheme:light}
+.crop{display:block;max-width:min(20rem,100%);max-height:9rem;margin-inline:auto;border-radius:.5rem}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:.5rem;padding:.625rem .75rem;font-size:.9375rem}
+.bad{color:var(--bad);font-weight:600}
+.chan{display:flex;align-items:center;gap:.75rem;justify-content:space-between;border-top:1px solid var(--line);padding-top:.75rem}
+.chan b,.chan span{display:block}.chan .btn{flex:none}
+ol{margin:0;padding-left:1.25rem;display:grid;gap:.25rem}
+a{color:inherit}
+.case img{height:3.5rem;max-width:100%;border-radius:.375rem;object-fit:contain;justify-self:start}
+.case .st{font-weight:600}.case .st.done{color:var(--good)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9375rem;margin:0}
+summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}
+summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{content:"▾"}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));max-width:32rem;margin-inline:auto;background:#15181b;color:#fff;border:1px solid #59626b;padding:.75rem 1rem;border-radius:.5rem;z-index:5}
+</style>
+</head>
+<body>
+<header>
+  <h1>แจ้งรถทำผิดกฎ</h1>
+  <nav aria-label="เมนู">
+    <button data-tab="new" aria-current="page">แจ้งใหม่</button>
+    <button data-tab="list">ประวัติ</button>
+    <button data-tab="set">ตั้งค่า</button>
+  </nav>
+</header>
+
+<main id="tab-new" class="wrap">
+  <section>
+    <h2>รูปหรือคลิป</h2>
+    <p class="soft">อย่าใช้มือถือตอนขับรถ จอดให้เรียบร้อยก่อนค่อยทำเรื่อง</p>
+    <div id="shots" class="shots" hidden></div>
+    <div id="clip" hidden style="display:grid;gap:.5rem">
+      <video id="video" controls playsinline muted preload="auto"></video>
+      <div class="row">
+        <button class="btn" id="grab">จับภาพตรงนี้</button>
+        <button class="btn" id="dropclip">เอาคลิปออก</button>
+      </div>
+      <p class="soft">เลื่อนไปช่วงที่เห็นทะเบียนชัดที่สุดแล้วจับภาพ จะอ่านแม่นกว่าปล่อยให้สุ่มจากทั้งคลิป</p>
+    </div>
+    <div class="row">
+      <input type="file" id="cam" accept="image/*" capture="environment"><label class="btn" for="cam">ถ่ายรูป</label>
+      <input type="file" id="pick" accept="image/*,video/*" multiple><label class="btn" for="pick">เลือกรูปหรือคลิป</label>
+    </div>
+    <button class="btn main" id="read" hidden>ให้ AI อ่านทะเบียน</button>
+    <p id="readmsg" role="status" hidden></p>
+  </section>
+
+  <section>
+    <h2>รถคันที่ทำผิด</h2>
+    <div id="found" class="chips" hidden></div>
+    <img id="crop" class="crop" alt="ภาพป้ายทะเบียนที่ตัดมาจากหลักฐาน" hidden>
+    <div class="plate">
+      <input id="plate" aria-label="เลขทะเบียน" placeholder="1กข 1234" autocomplete="off" spellcheck="false" enterkeyhint="done">
+      <select id="province" aria-label="จังหวัดบนป้าย"><option value="">เลือกจังหวัด</option></select>
+    </div>
+    <p id="platemsg" class="warn" hidden></p>
+    <button class="btn main" id="confirm" hidden>ตรวจแล้ว ทะเบียนตรงกับภาพ</button>
+    <div class="two">
+      <label class="f">ชนิดรถ<select id="type"><option value="">ไม่ระบุ</option></select></label>
+      <label class="f">สี<input id="color" autocomplete="off"></label>
+      <label class="f">ยี่ห้อ<input id="brand" autocomplete="off"></label>
+      <label class="f">เลขข้างรถ / สาย<input id="side" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>ทำผิดอะไร</h2>
+    <div id="offences" style="display:grid;gap:.75rem"></div>
+    <p id="hint" class="soft" hidden></p>
+    <label class="f">เล่าเหตุการณ์สั้น ๆ (ถ้ามี)<textarea id="note" rows="2"></textarea></label>
+  </section>
+
+  <section>
+    <h2>เมื่อไหร่ ที่ไหน</h2>
+    <label class="f">วันเวลาที่เกิดเหตุ<input id="time" type="datetime-local"></label>
+    <p id="timemsg" class="warn" hidden></p>
+    <label class="f">สถานที่<input id="place" placeholder="ถนน แยก หลัก กม. อำเภอ จังหวัด" autocomplete="off"></label>
+    <div class="row"><button class="btn" id="gps">ใช้ตำแหน่งตอนนี้</button><button class="btn" id="nogps" hidden>ลบพิกัด</button></div>
+    <p id="gpsmsg" class="soft" role="status" hidden></p>
+  </section>
+
+  <section>
+    <h2>ส่งเรื่อง</h2>
+    <p id="todo" class="warn" hidden></p>
+    <label class="f">ข้อความที่จะส่ง (แก้ได้)<textarea id="text" rows="12"></textarea></label>
+    <button class="btn small" id="redo" hidden>ร่างใหม่จากข้อมูลด้านบน</button>
+    <button class="btn main" id="share">แชร์พร้อมหลักฐาน</button>
+    <button class="btn" id="copy">คัดลอกข้อความอย่างเดียว</button>
+    <p class="soft">ส่งทางข้อความส่วนตัวของหน่วยงาน อย่าโพสต์ทะเบียนลงที่สาธารณะ และเก็บไฟล์ต้นฉบับไว้เผื่อเจ้าหน้าที่ขอ</p>
+    <div id="channels" style="display:grid;gap:.75rem"></div>
+    <p class="soft">เหตุด่วนหรือมีคนเจ็บ โทร <a href="tel:191">191</a> หรือ <a href="tel:1669">1669</a></p>
+    <button class="btn" id="reset">เริ่มเรื่องใหม่</button>
+  </section>
+</main>
+
+<main id="tab-list" class="wrap" hidden></main>
+
+<main id="tab-set" class="wrap" hidden>
+  <section>
+    <h2>คีย์สำหรับให้ AI อ่านทะเบียน</h2>
+    <p>ไม่ใส่ก็ใช้ได้ แค่พิมพ์ทะเบียนเอง คีย์เก็บในเครื่องนี้เท่านั้น</p>
+    <ol>
+      <li>เปิด <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> แล้วล็อกอิน Google</li>
+      <li>กดสร้าง API key แล้วคัดลอก</li>
+      <li>วางในช่องนี้แล้วกดบันทึก</li>
+    </ol>
+    <label class="f">Gemini API key<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+    <div class="row"><button class="btn main" id="savekey">บันทึกคีย์</button><button class="btn" id="delkey">ลบคีย์</button></div>
+    <p id="keymsg" role="status" hidden></p>
+    <p class="warn">รูปที่กดให้ AI อ่านจะถูกส่งไปที่ Google คีย์แบบฟรี Google อาจนำรูปไปพัฒนาระบบและให้คนเปิดดูได้ และขอไม่ให้ส่งข้อมูลส่วนบุคคล ถ้าจะใช้กับรูปที่เห็นทะเบียนหรือหน้าคน ควรเปิดใช้คีย์แบบเสียเงิน</p>
+  </section>
+  <section>
+    <h2>ชื่อผู้แจ้ง</h2>
+    <p>ใส่ไว้ให้เจ้าหน้าที่ติดต่อกลับ ระบบจะเติมท้ายข้อความให้ เว้นว่างได้</p>
+    <label class="f">ชื่อ<input id="rname" autocomplete="name"></label>
+    <label class="f">เบอร์โทร<input id="rphone" type="tel" autocomplete="tel"></label>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
