@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROVINCES, OFFENCES, CHANNELS, route, cleanPlate, plateComplete, normalizeTime, thaiTime, readExif, missing, draft, parseReading } from './core.js';
+import { PROVINCES, OFFENCES, CHANNELS, route, cleanPlate, plateComplete, normalizeTime, thaiTime, readExif, missing, draft, fieldRows, parseReading } from './core.js';
 
 test('จังหวัดครบ 77 + เบตง ไม่ซ้ำ', () => { assert.equal(PROVINCES.length, 78); assert.equal(new Set(PROVINCES).size, 78); });
 test('ทุกความผิดมีช่องทางแจ้งที่มีอยู่จริง', () => { for (const o of OFFENCES) for (const claim of [true, false]) { const c = route(o.id, '', claim).channels; assert.ok(c.length); c.forEach(id => assert.ok(CHANNELS[id], id)); } });
@@ -66,6 +66,13 @@ test('ทะเบียนจาก AI ที่ยังไม่ยืนย�
 test('ทะเบียนไม่ครบถูกเตือนและระบุในร่าง', () => {
   assert.ok(missing({ ...full, plate: '1กข 12?4' }).includes('ทะเบียนยังไม่ครบ'));
   assert.match(draft({ ...full, plate: '1กข 12?4' }), /ทะเบียน \(เห็นไม่ครบ\): 1กข 12\?4/);
+});
+
+test('แยกช่องสำหรับกรอกฟอร์ม', () => {
+  const f = Object.fromEntries(fieldRows({ ...full, offence: 'smoke', claiming: true, note: 'ควันหนามาก' }));
+  assert.equal(f['เลขทะเบียน'], '1กข 1234'); assert.equal(f['จังหวัด'], 'ชลบุรี'); assert.equal(f['วันที่เกิดเหตุ'], '26/12/2569'); assert.equal(f['เวลา'], '08:15'); assert.equal(f['พิกัด'], '13.750000, 100.510000');
+  assert.match(f['รายละเอียด'], /^พบเห็นรถปล่อยควันดำ ควันหนามาก มีหลักฐานเป็นรูป 2 รูป และคลิป 1 คลิป มีความประสงค์ขอรับเงินสินบน/); assert.ok(!f['รายละเอียด'].includes('\n'));
+  assert.deepEqual(fieldRows({}).map(r => r[0]), ['รายละเอียด']); assert.ok(!JSON.stringify(fieldRows({ time: 'x' })).match(/NaN|undefined|null/));
 });
 
 const reply = o => ({ candidates: [{ content: { parts: [{ thought: true, text: 'คิด' }, { text: JSON.stringify(o) }] } }] });

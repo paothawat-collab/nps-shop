@@ -139,15 +139,32 @@ export function missing(c) {
   if (!c.place && c.lat == null) m.push('สถานที่');
   return m;
 }
+function describe(c) {
+  const o = OFFENCES.find(x => x.id === c.offence), topic = o ? (o.draftLabel ?? o.label) : 'ทำผิดกฎหมาย';
+  return {
+    topic: (/^(รถ|แท็กซี่)/.test(topic) ? '' : 'รถ') + topic,
+    car: [c.type, c.color && `สี${c.color.replace(/^สี/, '')}`, c.brand].filter(Boolean).join(' '),
+    evidence: [c.photos && `รูป ${c.photos} รูป`, c.clips && `คลิป ${c.clips} คลิป`].filter(Boolean).join(' และ'),
+  };
+}
+const CLAIM = 'มีความประสงค์ขอรับเงินสินบน (ส่วนแบ่งค่าปรับ) ตามระเบียบกรมการขนส่งทางบก';
+// แยกเป็นช่อง ๆ สำหรับกรอกฟอร์ม [ชื่อช่อง, ค่า] ไม่ผูกกับฟอร์มใด เพราะยังไม่ได้เห็นฟอร์มจริงของขนส่ง
+export function fieldRows(c) {
+  const { topic, car, evidence } = describe(c), t = c.time ? new Date(c.time) : null, ok = t && !isNaN(t);
+  return [
+    ['เลขทะเบียน', c.plate], ['จังหวัด', c.province], ['ลักษณะรถ', car], ['เลขข้างรถ / สาย', c.side],
+    ['วันที่เกิดเหตุ', ok && `${pad(t.getDate())}/${pad(t.getMonth() + 1)}/${t.getFullYear() + 543}`],
+    ['เวลา', ok && `${pad(t.getHours())}:${pad(t.getMinutes())}`],
+    ['สถานที่', c.place], ['พิกัด', c.lat != null && `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`],
+    ['รายละเอียด', [`พบเห็น${topic}`, c.note, evidence && `มีหลักฐานเป็น${evidence}`, c.claiming && CLAIM].filter(Boolean).join(' ')],
+  ].filter(([, v]) => v);
+}
 export function draft(c, reporter = {}) {
-  const o = OFFENCES.find(x => x.id === c.offence);
-  const topic = o ? (o.draftLabel ?? o.label) : 'ทำผิดกฎหมาย';
-  const car = [c.type, c.color && `สี${c.color.replace(/^สี/, '')}`, c.brand].filter(Boolean).join(' ');
-  const evidence = [c.photos && `รูป ${c.photos} รูป`, c.clips && `คลิป ${c.clips} คลิป`].filter(Boolean).join(' และ');
+  const { topic, car, evidence } = describe(c);
   const who = [reporter.name, reporter.phone && `โทร. ${reporter.phone}`].filter(Boolean).join(' ');
   const line = (k, val) => val ? `${k}: ${val}` : null;
   return [
-    `แจ้งเบาะแส${/^(รถ|แท็กซี่)/.test(topic) ? '' : 'รถ'}${topic}`,
+    `แจ้งเบาะแส${topic}`,
     '',
     line(c.plate && !plateComplete(c.plate) ? 'ทะเบียน (เห็นไม่ครบ)' : 'ทะเบียน', [c.plate, c.province].filter(Boolean).join(' ')),
     line('ลักษณะรถ', car),
@@ -159,7 +176,7 @@ export function draft(c, reporter = {}) {
     line('หลักฐาน', evidence),
     line('ผู้แจ้ง', who),
     '',
-    c.claiming ? 'มีความประสงค์ขอรับเงินสินบน (ส่วนแบ่งค่าปรับ) ตามระเบียบกรมการขนส่งทางบก' : null,
+    c.claiming ? CLAIM : null,
     'ขอให้ตรวจสอบและดำเนินการตามกฎหมาย ขอบคุณ',
   ].filter(x => x !== null).join('\n');
 }

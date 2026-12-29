@@ -1,4 +1,4 @@
-import { PROVINCES, VEHICLE_TYPES, OFFENCES, CHANNELS, route, MODELS, isWeak, cleanPlate, plateComplete, toLocal, readExif, missing, draft, geminiBody, parseReading } from './core.js';
+import { PROVINCES, VEHICLE_TYPES, OFFENCES, CHANNELS, route, MODELS, isWeak, cleanPlate, plateComplete, toLocal, readExif, missing, draft, fieldRows, geminiBody, parseReading } from './core.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -188,6 +188,7 @@ function sync() {
   say('todo', left.length ? `ยังขาด: ${left.join(', ')}` : '');
   if (!textEdited) $('text').value = draft(c, store.get('me', {}));
   $('redo').hidden = !textEdited;
+  $('fields').replaceChildren(...fieldList(fieldRows(c), blocked));
   const r = routing();
   say('rewardmsg', r.note); $('claimbox').hidden = !r.claiming; $('saveframes').hidden = !shots.some(s => s.frame);
   $('share').className = r.claiming ? 'btn' : 'btn main';     // ขอส่วนแบ่งต้องยื่นผ่านเว็บขนส่ง ปุ่มแชร์จึงเป็นรอง
@@ -220,9 +221,15 @@ function saveCase() {
   const c = current(), list = store.get('cases', []);
   caseId ??= Date.now();
   const old = list.find(x => x.id === caseId);
-  const item = { status: 0, ref: '', ...old, id: caseId, plate: c.plate, province: c.province, offence, text: $('text').value, crop: found[picked]?.crop ?? '' };
+  const item = { status: 0, ref: '', ...old, id: caseId, plate: c.plate, province: c.province, offence, text: $('text').value, fields: fieldRows(c), crop: found[picked]?.crop ?? '' };
   if (!store.set('cases', [item, ...list.filter(x => x.id !== caseId)])) toast('ที่เก็บในเครื่องเต็ม ลบเรื่องเก่าในประวัติก่อน');
 }
+// แถวละช่อง พร้อมปุ่มคัดลอกเฉพาะค่านั้น
+const fieldList = (rows, stop = () => false) => rows.map(([name, value]) => {
+  const b = el('button', { className: 'btn small', textContent: 'คัดลอก', onclick: async () => { if (!stop()) toast(await copyText(value) ? `คัดลอก${name}แล้ว` : 'คัดลอกไม่ได้ กดค้างที่ข้อความแทน'); } });
+  b.setAttribute('aria-label', `คัดลอก${name}`);
+  return el('div', {}, el('p', {}, el('span', { className: 'soft', textContent: name }), el('br'), value), b);
+});
 const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
 // กันแจ้งผิดคัน: ทะเบียนจาก AI ต้องมีคนยืนยันก่อนส่งออกทุกทาง
 function blocked() {
@@ -254,6 +261,7 @@ $('claimgo').onclick = async () => {
   toast((copied ? 'คัดลอกข้อความแล้ว วางในเว็บขนส่งได้เลย' : 'คัดลอกอัตโนมัติไม่ได้ กดค้างที่ข้อความเพื่อคัดลอก') + (opened ? '' : ' แล้วกดเปิดเว็บด้านล่าง'));
   if (opened) opened.opener = null;
 };
+$('keep').onclick = () => { if (!blocked()) { saveCase(); toast('เก็บไว้ในประวัติแล้ว รูปและคลิปไม่ได้เก็บในนี้ อย่าลบไฟล์ต้นฉบับในเครื่อง'); } };
 $('saveframes').onclick = () => shots.filter(s => s.frame).forEach((s, i) => setTimeout(() => el('a', { href: s.url, download: s.file.name }).click(), i * 400));
 const STATUS = ['ยังไม่ได้แจ้ง', 'แจ้งแล้ว รอผล', 'ได้เงินแล้ว', 'ไม่ผ่าน'];
 const statusOf = c => c.status ?? (c.done ? 1 : 0);            // done = ข้อมูลจากเวอร์ชันแรก
@@ -266,6 +274,7 @@ function renderList() {
       el('h2', { textContent: [c.plate || 'ไม่มีทะเบียน', c.province].filter(Boolean).join(' ') }),
       el('p', { textContent: `${OFFENCES.find(o => o.id === c.offence)?.label ?? 'ไม่ระบุความผิด'} · ${new Date(c.id).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}` }),
       ...(c.crop ? [el('img', { src: c.crop, alt: 'ภาพป้ายทะเบียน' })] : []), st, ref,
+      ...(c.fields?.length ? [el('details', {}, el('summary', { textContent: 'คัดลอกทีละช่อง' }), el('div', { className: 'fields' }, ...fieldList(c.fields)))] : []),
       el('details', {}, el('summary', { textContent: 'ข้อความที่ร่างไว้' }), el('pre', { textContent: c.text })),
       el('div', { className: 'row' },
         el('button', { className: 'btn small', textContent: 'คัดลอก', onclick: async () => toast(await copyText(c.text) ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้ กดค้างที่ข้อความแทน') }),
