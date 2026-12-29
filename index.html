@@ -1279,7 +1279,9 @@ let _swRegistered=false;
 function registerSW(){
   if(_swRegistered) return; _swRegistered=true;
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+    const go=()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); };
+    // init() รอ Firebase ก่อน หน้ามักโหลดเสร็จไปแล้ว ถ้ารอ load อย่างเดียวจะไม่ได้ลงทะเบียนเลย
+    if(document.readyState==='complete') go(); else window.addEventListener('load',go);
   }
 }
 
