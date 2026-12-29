@@ -5,7 +5,7 @@
    • เปลี่ยนเลข CACHE_VERSION ทุกครั้งที่อัปเดตไฟล์ เพื่อให้เครื่องลูกค้าโหลดของใหม่
    ========================================================= */
 
-const CACHE_VERSION = 'nps-v11';
+const CACHE_VERSION = 'nps-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const APP_SHELL = [
 // ตัวโปรแกรม Firebase: ถ้าโหลดไม่ได้ตอนเน็ตหลุด ร้านจะสลับไปโหมด local ที่ไม่มีสินค้า
 // ให้เลขเวอร์ชันตรงกับ V ใน index.html (ถ้าไม่ตรงยังใช้ได้ แต่จะเก็บไว้ก็ต่อเมื่อเปิดร้านรอบถัดไป)
 const FIREBASE_SDK = ['app', 'firestore', 'auth'].map(n => `https://www.gstatic.com/firebasejs/12.15.0/firebase-${n}.js`);
-const REPORT_PATH = new URL('./report/', self.registration.scope).pathname; // เว็บแจ้งรถ มี service worker ของตัวเอง
+const OTHER_APPS = ['./report/', './print3d/'].map(p => new URL(p, self.registration.scope).pathname); // เว็บที่มี service worker ของตัวเอง
 
 // ติดตั้ง: พรีแคช app shell (เผื่อบางไฟล์ไม่มี ก็ไม่ให้ install ล้ม)
 self.addEventListener('install', (e) => {
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.startsWith(REPORT_PATH)) return;
+  if (url.origin === location.origin && OTHER_APPS.some(p => url.pathname.startsWith(p))) return;
 
   // ตัวโปรแกรม Firebase (ไฟล์ล็อกเวอร์ชัน ไม่เปลี่ยนเนื้อหา) → ใช้แคชก่อน
   if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
