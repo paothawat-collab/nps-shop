@@ -1,9 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROVINCES, OFFENCES, CHANNELS, cleanPlate, plateComplete, normalizeTime, thaiTime, readExif, missing, draft, parseReading } from './core.js';
+import { PROVINCES, OFFENCES, CHANNELS, route, cleanPlate, plateComplete, normalizeTime, thaiTime, readExif, missing, draft, parseReading } from './core.js';
 
 test('จังหวัดครบ 77 + เบตง ไม่ซ้ำ', () => { assert.equal(PROVINCES.length, 78); assert.equal(new Set(PROVINCES).size, 78); });
-test('ทุกความผิดมีช่องทางแจ้งที่มีอยู่จริง', () => OFFENCES.forEach(o => { assert.ok(o.to.length); o.to.forEach(id => assert.ok(CHANNELS[id], id)); }));
+test('ทุกความผิดมีช่องทางแจ้งที่มีอยู่จริง', () => { for (const o of OFFENCES) for (const claim of [true, false]) { const c = route(o.id, '', claim).channels; assert.ok(c.length); c.forEach(id => assert.ok(CHANNELS[id], id)); } });
+test('ขอส่วนแบ่งได้เฉพาะความผิดของขนส่ง และไปเว็บขอส่วนแบ่ง', () => {
+  assert.deepEqual(OFFENCES.filter(o => !o.reward).map(o => o.id), ['redlight', 'wrongway', 'cutoff', 'reckless', 'other-police']);
+  for (const o of OFFENCES) { const r = route(o.id, '', true); assert.equal(r.claiming, !!o.reward, o.id); assert.equal(r.channels[0], o.reward ? 'recompense' : 'tajarajorn'); assert.equal(!!r.note, !o.reward); }
+  assert.ok(!route('smoke', '', false).channels.includes('recompense'));
+  assert.match(route('redlight', 'แท็กซี่', true).note, /แจ้งขนส่งแทน/); assert.doesNotMatch(route('redlight', 'รถเก๋ง', true).note, /แจ้งขนส่งแทน/);
+  assert.match(draft({ offence: 'smoke', claiming: true }), /ขอรับเงินสินบน/); assert.doesNotMatch(draft({ offence: 'redlight', claiming: false }), /เงินสินบน/);
+});
 
 test('จัดรูปทะเบียน', () => {
   for (const [raw, want] of [['1กข1234', '1กข 1234'], ['1 กข - 1234', '1กข 1234'], ['กข 5', 'กข 5'], ['๗๐-๑๒๓๔', '70-1234'], ['701234', '70-1234'],
