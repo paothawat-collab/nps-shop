@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#eceef0;--card:#fff;--ink:#15181b;--soft:#59626b;--line:#cdd3d8;--sign:#f5c518;--on-sign:#15181b;--warn-bg:#fff4c9;--warn-ink:#5c4700;--bad:#b3261e;--good:#17693a}
-@media(prefers-color-scheme:dark){:root{--bg:#121517;--card:#1d2225;--ink:#eef1f3;--soft:#a5afb7;--line:#3a4349;--warn-bg:#3b3110;--warn-ink:#ffe48a;--bad:#ff9a91;--good:#83d8a3}}
+:root{color-scheme:light dark;--bg:#eceef0;--card:#fff;--ink:#15181b;--soft:#59626b;--line:#cdd3d8;--sign:#f5c518;--on-sign:#15181b;--warn-bg:#fff4c9;--warn-ink:#5c4700;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#121517;--card:#1d2225;--ink:#eef1f3;--soft:#a5afb7;--line:#3a4349;--warn-bg:#3b3110;--warn-ink:#ffe48a;--bad:#ff9a91}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "IBM Plex Sans Thai",Sarabun,system-ui,sans-serif;padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))}
@@ -51,6 +51,9 @@ video{width:100%;max-height:60vh;border-radius:.5rem;background:#000;display:blo
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip{min-height:2.75rem;padding:.375rem .875rem;border-radius:.5rem;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:1rem;line-height:1.35;text-align:left;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:var(--on-sign);font-weight:600}
+.check{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;font-weight:600;cursor:pointer}
+.check input{width:1.375rem;height:1.375rem;min-height:0;flex:none;accent-color:#15181b}
+@media(prefers-color-scheme:dark){.check input{accent-color:var(--sign)}}
 /* ป้ายทะเบียน: ช่องกรอกหน้าตาเหมือนป้ายจริง เทียบกับภาพที่ตัดมาได้ทันที */
 .plate{background:#fff;color:#111;border:3px solid #111;border-radius:.625rem;padding:.5rem;display:grid;justify-items:center;max-width:20rem;width:100%;margin-inline:auto}
 .plate input{border:0;background:none;color:#111;text-align:center;font-weight:700;font-size:2.25rem;line-height:1.2;padding:0;min-height:3.5rem}
@@ -64,7 +67,6 @@ video{width:100%;max-height:60vh;border-radius:.5rem;background:#000;display:blo
 ol{margin:0;padding-left:1.25rem;display:grid;gap:.25rem}
 a{color:inherit}
 .case img{height:3.5rem;max-width:100%;border-radius:.375rem;object-fit:contain;justify-self:start}
-.case .st{font-weight:600}.case .st.done{color:var(--good)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9375rem;margin:0}
 summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}
 summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{content:"▾"}
@@ -84,7 +86,7 @@ summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{c
 <main id="tab-new" class="wrap">
   <section>
     <h2>รูปหรือคลิป</h2>
-    <p class="soft">อย่าใช้มือถือตอนขับรถ จอดให้เรียบร้อยก่อนค่อยทำเรื่อง</p>
+    <p class="soft">อย่าถ่ายตอนขับรถ อย่าไล่ตามหรือเข้าไปเผชิญหน้า ใช้ไฟล์ต้นฉบับที่ไม่ผ่านการแต่ง</p>
     <div id="shots" class="shots" hidden></div>
     <div id="clip" hidden style="display:grid;gap:.5rem">
       <video id="video" controls playsinline muted preload="auto"></video>
@@ -124,6 +126,8 @@ summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{c
     <h2>ทำผิดอะไร</h2>
     <div id="offences" style="display:grid;gap:.75rem"></div>
     <p id="hint" class="soft" hidden></p>
+    <label class="check"><input type="checkbox" id="claim"> ขอรับส่วนแบ่งค่าปรับ 50%</label>
+    <p id="rewardmsg" class="warn" hidden></p>
     <label class="f">เล่าเหตุการณ์สั้น ๆ (ถ้ามี)<textarea id="note" rows="2"></textarea></label>
   </section>
 
@@ -141,7 +145,18 @@ summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{c
     <p id="todo" class="warn" hidden></p>
     <label class="f">ข้อความที่จะส่ง (แก้ได้)<textarea id="text" rows="12"></textarea></label>
     <button class="btn small" id="redo" hidden>ร่างใหม่จากข้อมูลด้านบน</button>
-    <button class="btn main" id="share">แชร์พร้อมหลักฐาน</button>
+    <div id="claimbox" hidden style="display:grid;gap:.75rem">
+      <ol>
+        <li>กดปุ่มด้านล่าง ข้อความจะถูกคัดลอก แล้วเว็บของขนส่งจะเปิดขึ้น</li>
+        <li>ครั้งแรกให้ลงทะเบียน หรือเข้าด้วยแอป ThaID</li>
+        <li>วางข้อความ แนบรูปหรือคลิปต้นฉบับ แล้วระบุว่าขอรับเงินสินบน</li>
+        <li>กรอกข้อมูลผู้แจ้งและเลขบัญชีในเว็บขนส่งเท่านั้น ที่นี่ไม่ต้องใส่</li>
+      </ol>
+      <button class="btn main" id="claimgo">คัดลอกแล้วเปิดเว็บขนส่ง</button>
+      <button class="btn" id="saveframes" hidden>บันทึกภาพที่จับจากคลิปลงเครื่อง</button>
+      <p class="soft">ได้เงินหลังผู้ทำผิดจ่ายค่าปรับแล้ว คิด 50% ของส่วนที่เหลือหลังหักเข้ารัฐ จึงน้อยกว่าครึ่งของค่าปรับเต็ม ถ้าหลักฐานไม่พอหรือไม่เข้าเงื่อนไขจะไม่ได้</p>
+    </div>
+    <button class="btn" id="share">แชร์พร้อมหลักฐาน</button>
     <button class="btn" id="copy">คัดลอกข้อความอย่างเดียว</button>
     <p class="soft">ส่งทางข้อความส่วนตัวของหน่วยงาน อย่าโพสต์ทะเบียนลงที่สาธารณะ และเก็บไฟล์ต้นฉบับไว้เผื่อเจ้าหน้าที่ขอ</p>
     <div id="channels" style="display:grid;gap:.75rem"></div>

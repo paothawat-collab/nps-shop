@@ -9,32 +9,53 @@ export const PROVINCES = ('กรุงเทพมหานคร กระบ�
 
 export const VEHICLE_TYPES = ['รถเก๋ง', 'รถกระบะ', 'รถ SUV', 'รถตู้', 'รถจักรยานยนต์', 'แท็กซี่', 'รถเมล์/รถโดยสาร', 'รถสองแถว', 'รถบรรทุก', 'รถพ่วง', 'อื่น ๆ'];
 
-// ช่องทางของแต่ละหน่วยงาน (ตรวจล่าสุด ธ.ค. 2569)
+// ช่องทางของแต่ละหน่วยงาน (ตรวจจากข่าวล่าสุด ธ.ค. 2569)
 export const CHANNELS = {
-  tajarajorn: { name: 'เพจ อาสาตาจราจร', note: 'โครงการของตำรวจที่รับคลิปรถผิดกฎ', action: 'ค้นหาเพจ', href: 'https://www.facebook.com/search/pages?q=' + encodeURIComponent('อาสาตาจราจร') },
+  recompense: { name: 'เว็บขอส่วนแบ่งของขนส่ง', note: 'recompense.dlt.go.th', action: 'เปิดเว็บ', href: 'https://recompense.dlt.go.th/login' },
+  d1584: { name: 'กรมการขนส่งทางบก 1584', note: 'แจ้งเรื่อง หรือถามเรื่องส่วนแบ่ง', action: 'โทร', href: 'tel:1584' },
+  dltLine: { name: 'LINE @1584dlt', note: 'กรมการขนส่งทางบก ส่งรูปได้', action: 'เปิด LINE', href: 'https://line.me/R/ti/p/@1584dlt' },
+  tajarajorn: { name: 'เพจ อาสาตาจราจร', note: 'โครงการของตำรวจ มีเงินรางวัลให้คลิปที่ได้รับคัดเลือก', action: 'ค้นหาเพจ', href: 'https://www.facebook.com/search/pages?q=' + encodeURIComponent('อาสาตาจราจร') },
   p1197: { name: 'ตำรวจจราจร 1197', note: 'ในกรุงเทพฯ', action: 'โทร', href: 'tel:1197' },
   p1193: { name: 'ตำรวจทางหลวง 1193', note: 'บนทางหลวง', action: 'โทร', href: 'tel:1193' },
-  dltLine: { name: 'LINE @1584dlt', note: 'กรมการขนส่งทางบก ส่งรูปได้', action: 'เปิด LINE', href: 'https://line.me/R/ti/p/@1584dlt' },
-  d1584: { name: 'กรมการขนส่งทางบก 1584', note: 'ตลอด 24 ชั่วโมง', action: 'โทร', href: 'tel:1584' },
-  pcd1650: { name: 'กรมควบคุมมลพิษ 1650', note: 'เรื่องควันดำ', action: 'โทร', href: 'tel:1650' },
 };
 
-const POLICE = ['tajarajorn', 'p1197', 'p1193'];
-const DLT = ['dltLine', 'd1584'];
+// reward: ความผิดตาม พ.ร.บ.รถยนต์ / พ.ร.บ.การขนส่งทางบก ซึ่งขอส่วนแบ่งค่าปรับจากขนส่งได้
+// ส่วนความผิดตาม พ.ร.บ.จราจรทางบก (ไฟแดง ย้อนศร ฯลฯ) เป็นอำนาจตำรวจ ขอส่วนแบ่งนี้ไม่ได้
+const BODY = 'ตัวรถผิดกฎหมาย (รถทุกชนิด)', PUBLIC = 'แท็กซี่ รถโดยสาร รถบรรทุก', TRAFFIC = 'ผิดกฎจราจร (แจ้งตำรวจ)';
 export const OFFENCES = [
-  { id: 'redlight', group: 'จราจร', label: 'ฝ่าไฟแดง', hint: 'ภาพควรเห็นไฟแดงกับตัวรถพร้อมกัน', to: POLICE },
-  { id: 'wrongway', group: 'จราจร', label: 'ย้อนศร', hint: 'ภาพควรเห็นทิศทางรถคันอื่นหรือลูกศรบนถนน', to: POLICE },
-  { id: 'cutoff', group: 'จราจร', label: 'ปาดหน้า', hint: 'คลิปช่วงก่อนและหลังปาดชัดกว่ารูปนิ่ง', to: POLICE },
-  { id: 'reckless', group: 'จราจร', label: 'ขับหวาดเสียว', hint: 'คลิปต่อเนื่องชัดกว่ารูปนิ่ง', to: POLICE },
-  { id: 'other-police', group: 'จราจร', label: 'ผิดกฎจราจรอื่น ๆ', draftLabel: 'ผิดกฎจราจร', hint: 'เล่าเหตุการณ์ในช่องด้านล่างด้วย', to: POLICE },
-  { id: 'refuse', group: 'รถสาธารณะ รถบรรทุก', label: 'แท็กซี่ปฏิเสธผู้โดยสาร', hint: 'ใส่เลขข้างรถถ้าเห็น', to: DLT },
-  { id: 'meter', group: 'รถสาธารณะ รถบรรทุก', label: 'แท็กซี่ไม่กดมิเตอร์', hint: 'ใส่เลขข้างรถถ้าเห็น', to: DLT },
-  { id: 'bus', group: 'รถสาธารณะ รถบรรทุก', label: 'รถโดยสารขับหวาดเสียว', hint: 'ใส่เลขข้างรถหรือสายรถถ้าเห็น', to: DLT },
-  { id: 'cargo', group: 'รถสาธารณะ รถบรรทุก', label: 'รถบรรทุกไม่คลุมผ้าใบ ของร่วงหล่น', hint: 'ภาพควรเห็นกระบะท้ายและทะเบียน', to: DLT },
-  { id: 'other-dlt', group: 'รถสาธารณะ รถบรรทุก', label: 'เรื่องรถสาธารณะอื่น ๆ', draftLabel: 'สาธารณะหรือรถบรรทุกทำผิดกฎ', hint: 'เล่าเหตุการณ์ในช่องด้านล่างด้วย', to: DLT },
-  { id: 'smoke-big', group: 'ควันดำ', label: 'รถเมล์ รถบรรทุก ควันดำ', draftLabel: 'ปล่อยควันดำ', hint: 'ภาพควรเห็นควันและทะเบียนชัด', to: [...DLT, 'pcd1650'] },
-  { id: 'smoke-car', group: 'ควันดำ', label: 'รถส่วนตัวควันดำ', draftLabel: 'ปล่อยควันดำ', hint: 'ภาพควรเห็นควันและทะเบียนชัด', to: ['pcd1650', 'p1197'] },
+  { id: 'plate', group: BODY, reward: true, label: 'ปิดบังหรือดัดแปลงป้ายทะเบียน', hint: 'ภาพควรเห็นป้ายเต็มแผ่นและจุดที่ปิดบัง' },
+  { id: 'lights', group: BODY, reward: true, label: 'ไฟผิดสีหรือสว่างแยงตา', draftLabel: 'ใช้ไฟผิดสีหรือสว่างแยงตา', hint: 'ภาพควรเห็นสีไฟกับทะเบียน ถ้าไฟกลบป้ายให้ถ่ายเพิ่มอีกมุม' },
+  { id: 'wheels', group: BODY, reward: true, label: 'ล้อยื่นเกินตัวถัง', draftLabel: 'ดัดแปลงล้อยื่นเกินตัวถัง', hint: 'ถ่ายจากด้านหลังตรง ๆ ให้เห็นล้อที่ยื่นกับทะเบียน' },
+  { id: 'body', group: BODY, reward: true, label: 'ดัดแปลงหรือต่อเติมตัวรถ', hint: 'ภาพควรเห็นจุดที่ดัดแปลงและทะเบียน' },
+  { id: 'parts', group: BODY, reward: true, label: 'ไฟท้ายไฟเบรกเสีย อุปกรณ์ไม่ครบ', draftLabel: 'อุปกรณ์ส่วนควบไม่ครบหรือชำรุด', hint: 'บอกในช่องด้านล่างว่าส่วนไหนเสียหรือหายไป' },
+  { id: 'exhaust', group: BODY, reward: true, label: 'ท่อไอเสียเสียงดัง', draftLabel: 'ท่อไอเสียเสียงดังเกินมาตรฐาน', hint: 'ใช้คลิปที่ได้ยินเสียงชัด' },
+  { id: 'smoke', group: BODY, reward: true, label: 'ควันดำ', draftLabel: 'ปล่อยควันดำ', hint: 'ภาพควรเห็นควันและทะเบียนชัด' },
+  { id: 'refuse', group: PUBLIC, reward: true, label: 'แท็กซี่ปฏิเสธผู้โดยสาร', hint: 'ใส่เลขข้างรถถ้าเห็น' },
+  { id: 'meter', group: PUBLIC, reward: true, label: 'แท็กซี่ไม่กดมิเตอร์ เก็บเงินเกิน', hint: 'ใส่เลขข้างรถ และบอกราคาที่ถูกเรียกเก็บ' },
+  { id: 'overload', group: PUBLIC, reward: true, label: 'รถโดยสารบรรทุกคนเกิน', hint: 'ภาพควรเห็นผู้โดยสารและทะเบียน' },
+  { id: 'bus', group: PUBLIC, reward: true, label: 'รถสาธารณะขับหวาดเสียว', hint: 'ใช้คลิปต่อเนื่อง ใส่เลขข้างรถหรือสายรถถ้าเห็น' },
+  { id: 'cargo', group: PUBLIC, reward: true, label: 'รถบรรทุกไม่คลุมผ้าใบ ของร่วงหล่น', hint: 'ภาพควรเห็นกระบะท้ายและทะเบียน' },
+  { id: 'other-dlt', group: PUBLIC, reward: true, label: 'เรื่องรถสาธารณะอื่น ๆ', draftLabel: 'สาธารณะหรือรถบรรทุกทำผิดกฎ', hint: 'เล่าเหตุการณ์ในช่องด้านล่างด้วย' },
+  { id: 'redlight', group: TRAFFIC, label: 'ฝ่าไฟแดง', hint: 'ภาพควรเห็นไฟแดงกับตัวรถพร้อมกัน' },
+  { id: 'wrongway', group: TRAFFIC, label: 'ย้อนศร', hint: 'ภาพควรเห็นทิศทางรถคันอื่นหรือลูกศรบนถนน' },
+  { id: 'cutoff', group: TRAFFIC, label: 'ปาดหน้า', hint: 'คลิปช่วงก่อนและหลังปาดชัดกว่ารูปนิ่ง' },
+  { id: 'reckless', group: TRAFFIC, label: 'ขับหวาดเสียว', hint: 'คลิปต่อเนื่องชัดกว่ารูปนิ่ง' },
+  { id: 'other-police', group: TRAFFIC, label: 'ผิดกฎจราจรอื่น ๆ', draftLabel: 'ผิดกฎจราจร', hint: 'เล่าเหตุการณ์ในช่องด้านล่างด้วย' },
 ];
+const PUBLIC_TYPES = ['แท็กซี่', 'รถเมล์/รถโดยสาร', 'รถสองแถว', 'รถบรรทุก', 'รถพ่วง'];
+// ขอส่วนแบ่ง → เว็บที่รับคำขอโดยตรงเท่านั้น เพราะช่องทางอื่นยังไม่ยืนยันว่านับเป็นการขอส่วนแบ่ง
+export function route(offenceId, type, claim) {
+  const o = OFFENCES.find(x => x.id === offenceId);
+  if (!o) return { claiming: false, channels: [], note: '' };
+  if (o.reward) return claim
+    ? { claiming: true, channels: ['recompense', 'd1584'], note: '' }
+    : { claiming: false, channels: ['dltLine', 'd1584'], note: '' };
+  return {
+    claiming: false, channels: ['tajarajorn', 'p1197', 'p1193'],
+    note: !claim ? '' : 'ข้อหานี้ขอส่วนแบ่ง 50% จากขนส่งไม่ได้ เพราะเป็นอำนาจของตำรวจ'
+      + (PUBLIC_TYPES.includes(type) ? ' แต่รถคันนี้เป็นรถสาธารณะหรือรถบรรทุก ถ้าขับอันตราย เลือก "รถสาธารณะขับหวาดเสียว" เพื่อแจ้งขนส่งแทนได้' : ''),
+  };
+}
 
 /* ---------- ทะเบียน ---------- */
 export function cleanPlate(raw) {
@@ -138,6 +159,7 @@ export function draft(c, reporter = {}) {
     line('หลักฐาน', evidence),
     line('ผู้แจ้ง', who),
     '',
+    c.claiming ? 'มีความประสงค์ขอรับเงินสินบน (ส่วนแบ่งค่าปรับ) ตามระเบียบกรมการขนส่งทางบก' : null,
     'ขอให้ตรวจสอบและดำเนินการตามกฎหมาย ขอบคุณ',
   ].filter(x => x !== null).join('\n');
 }

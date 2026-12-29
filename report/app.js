@@ -1,4 +1,4 @@
-import { PROVINCES, VEHICLE_TYPES, OFFENCES, CHANNELS, MODELS, isWeak, cleanPlate, plateComplete, toLocal, readExif, missing, draft, geminiBody, parseReading } from './core.js';
+import { PROVINCES, VEHICLE_TYPES, OFFENCES, CHANNELS, route, MODELS, isWeak, cleanPlate, plateComplete, toLocal, readExif, missing, draft, geminiBody, parseReading } from './core.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -83,6 +83,7 @@ for (const id of ['cam', 'pick']) $(id).onchange = async e => { const files = [.
 
 /* ---------- AI ---------- */
 class Friendly extends Error {}
+const AI_WAIT = 25000;                                         // ปกติตอบใน 5-15 วินาที
 async function askGemini(jpegs) {
   const key = store.get('key', ''), body = JSON.stringify(geminiBody(jpegs));
   let last;
@@ -94,17 +95,17 @@ async function askGemini(jpegs) {
     let res;
     try {
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body, signal: AbortSignal.timeout(60000),
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body, signal: AbortSignal.timeout(AI_WAIT),
       });
       if (res.ok) return { ...parseReading(await res.json(), jpegs.length), weak: isWeak(model) };
     } catch (e) {
-      if (e.name === 'TimeoutError') throw new Friendly('AI ตอบช้าเกินไป ลองใหม่ หรือพิมพ์ทะเบียนเอง');
+      if (e.name === 'TimeoutError') { last = 'slow'; say('readmsg', 'AI ตอบช้า กำลังลองตัวสำรอง…', 'soft'); continue; }
       if (!res?.ok) throw new Friendly('ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่ หรือพิมพ์ทะเบียนเอง');
     }
     last = res.ok ? 0 : res.status;                            // 0 = ตอบมาแต่อ่านไม่ได้
     if (![0, 404, 429, 500, 503].includes(last)) break;
   }
-  throw new Friendly([400, 401, 403].includes(last) ? 'คีย์ใช้ไม่ได้ ตรวจคีย์ในหน้าตั้งค่า' : last === 429 ? 'โควตาของคีย์หมดชั่วคราว รอสักครู่ หรือพิมพ์ทะเบียนเอง' : 'AI ยังไม่ว่าง ลองใหม่ หรือพิมพ์ทะเบียนเอง');
+  throw new Friendly(last === 'slow' ? 'AI ตอบช้าเกินไป ลองใหม่ หรือพิมพ์ทะเบียนเอง' : [400, 401, 403].includes(last) ? 'คีย์ใช้ไม่ได้ ตรวจคีย์ในหน้าตั้งค่า' : last === 429 ? 'โควตาของคีย์หมดชั่วคราว รอสักครู่ หรือพิมพ์ทะเบียนเอง' : 'AI ยังไม่ว่าง ลองใหม่ หรือพิมพ์ทะเบียนเอง');
 }
 $('read').onclick = async () => {
   if (!store.get('key', '')) { show('set'); say('keymsg', 'ใส่คีย์ก่อน แล้วกลับไปกดให้ AI อ่านอีกครั้ง', 'bad'); $('key').focus(); return; }
@@ -150,7 +151,8 @@ function pickVehicle(i) {
 }
 
 /* ---------- วาดหน้าจอ ---------- */
-const current = () => ({ ...Object.fromEntries(FIELDS.map(k => [k, $(k).value.trim()])), unverified, offence, lat: pos?.lat ?? null, lng: pos?.lng ?? null, photos: shots.length, clips: clip ? 1 : 0 });
+const routing = () => route(offence, $('type').value, $('claim').checked);
+const current = () => ({ ...Object.fromEntries(FIELDS.map(k => [k, $(k).value.trim()])), unverified, claiming: routing().claiming, offence, lat: pos?.lat ?? null, lng: pos?.lng ?? null, photos: shots.length, clips: clip ? 1 : 0 });
 function render() {
   $('shots').hidden = !shots.length;
   $('shots').replaceChildren(...shots.map((s, i) => {
@@ -168,7 +170,7 @@ function render() {
   document.querySelectorAll('#offences button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === offence));
   const o = OFFENCES.find(x => x.id === offence);
   say('hint', o?.hint ?? '');
-  $('channels').replaceChildren(...(o?.to ?? []).map(id => {
+  $('channels').replaceChildren(...routing().channels.map(id => {
     const c = CHANNELS[id], a = el('a', { className: 'btn small', href: c.href, textContent: c.action });
     if (!c.href.startsWith('tel:')) { a.target = '_blank'; a.rel = 'noopener'; }
     a.setAttribute('aria-label', `${c.action} ${c.name}`);
@@ -186,6 +188,9 @@ function sync() {
   say('todo', left.length ? `ยังขาด: ${left.join(', ')}` : '');
   if (!textEdited) $('text').value = draft(c, store.get('me', {}));
   $('redo').hidden = !textEdited;
+  const r = routing();
+  say('rewardmsg', r.note); $('claimbox').hidden = !r.claiming; $('saveframes').hidden = !shots.some(s => s.frame);
+  $('share').className = r.claiming ? 'btn' : 'btn main';     // ขอส่วนแบ่งต้องยื่นผ่านเว็บขนส่ง ปุ่มแชร์จึงเป็นรอง
 }
 
 $('province').append(...PROVINCES.map(p => el('option', { textContent: p, value: p })));
@@ -200,6 +205,8 @@ $('confirm').onclick = () => { unverified = false; sync(); };
 $('plate').addEventListener('change', () => { $('plate').value = cleanPlate($('plate').value); sync(); });
 $('text').addEventListener('input', () => { textEdited = true; $('redo').hidden = false; });
 $('redo').onclick = () => { textEdited = false; sync(); };
+$('claim').checked = store.get('claim', true);
+$('claim').onchange = () => { store.set('claim', $('claim').checked); render(); };
 $('nogps').onclick = () => { setPos(null); sync(); };
 $('gps').onclick = () => {
   const mine = run; say('gpsmsg', 'กำลังหาตำแหน่ง…');
@@ -213,7 +220,7 @@ function saveCase() {
   const c = current(), list = store.get('cases', []);
   caseId ??= Date.now();
   const old = list.find(x => x.id === caseId);
-  const item = { done: false, ref: '', ...old, id: caseId, plate: c.plate, province: c.province, offence, text: $('text').value, crop: found[picked]?.crop ?? '' };
+  const item = { status: 0, ref: '', ...old, id: caseId, plate: c.plate, province: c.province, offence, text: $('text').value, crop: found[picked]?.crop ?? '' };
   if (!store.set('cases', [item, ...list.filter(x => x.id !== caseId)])) toast('ที่เก็บในเครื่องเต็ม ลบเรื่องเก่าในประวัติก่อน');
 }
 const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
@@ -239,20 +246,31 @@ $('share').onclick = async () => {
   try { await navigator.share(data); toast('ถ้าข้อความไม่ติดไปกับรูป ให้กดวางในแชต คัดลอกไว้ให้แล้ว'); }
   catch (e) { if (e.name !== 'AbortError') toast('แชร์ไม่สำเร็จ ข้อความคัดลอกไว้แล้ว แนบรูปเองได้'); }
 };
+$('claimgo').onclick = async () => {
+  if (blocked()) return;
+  saveCase();
+  const copied = await copyText($('text').value);
+  const opened = window.open(CHANNELS.recompense.href, '_blank');
+  toast((copied ? 'คัดลอกข้อความแล้ว วางในเว็บขนส่งได้เลย' : 'คัดลอกอัตโนมัติไม่ได้ กดค้างที่ข้อความเพื่อคัดลอก') + (opened ? '' : ' แล้วกดเปิดเว็บด้านล่าง'));
+  if (opened) opened.opener = null;
+};
+$('saveframes').onclick = () => shots.filter(s => s.frame).forEach((s, i) => setTimeout(() => el('a', { href: s.url, download: s.file.name }).click(), i * 400));
+const STATUS = ['ยังไม่ได้แจ้ง', 'แจ้งแล้ว รอผล', 'ได้เงินแล้ว', 'ไม่ผ่าน'];
+const statusOf = c => c.status ?? (c.done ? 1 : 0);            // done = ข้อมูลจากเวอร์ชันแรก
 function renderList() {
   const list = store.get('cases', []), update = (id, patch) => { store.set('cases', store.get('cases', []).map(c => c.id === id ? { ...c, ...patch } : c)); };
   $('tab-list').replaceChildren(...(list.length ? list.map(c => {
     const ref = el('input', { value: c.ref, placeholder: 'เลขรับเรื่อง (ถ้ามี)', oninput: e => update(c.id, { ref: e.target.value }) }); ref.setAttribute('aria-label', 'เลขรับเรื่อง');
+    const st = el('select', { onchange: e => { update(c.id, { status: +e.target.value }); renderList(); } }, ...STATUS.map((t, i) => el('option', { value: i, textContent: t, selected: i === statusOf(c) }))); st.setAttribute('aria-label', 'สถานะ');
     return el('section', { className: 'case' },
       el('h2', { textContent: [c.plate || 'ไม่มีทะเบียน', c.province].filter(Boolean).join(' ') }),
-      el('p', {}, el('span', { className: c.done ? 'st done' : 'st', textContent: c.done ? 'แจ้งแล้ว' : 'ยังไม่ได้แจ้ง' }), ` · ${OFFENCES.find(o => o.id === c.offence)?.label ?? 'ไม่ระบุความผิด'} · ${new Date(c.id).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}`),
-      ...(c.crop ? [el('img', { src: c.crop, alt: 'ภาพป้ายทะเบียน' })] : []), ref,
+      el('p', { textContent: `${OFFENCES.find(o => o.id === c.offence)?.label ?? 'ไม่ระบุความผิด'} · ${new Date(c.id).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}` }),
+      ...(c.crop ? [el('img', { src: c.crop, alt: 'ภาพป้ายทะเบียน' })] : []), st, ref,
       el('details', {}, el('summary', { textContent: 'ข้อความที่ร่างไว้' }), el('pre', { textContent: c.text })),
       el('div', { className: 'row' },
-        el('button', { className: 'btn small', textContent: c.done ? 'เปลี่ยนเป็นยังไม่ได้แจ้ง' : 'แจ้งแล้ว', onclick: () => { update(c.id, { done: !c.done }); renderList(); } }),
         el('button', { className: 'btn small', textContent: 'คัดลอก', onclick: async () => toast(await copyText(c.text) ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้ กดค้างที่ข้อความแทน') }),
         el('button', { className: 'btn small', textContent: 'ลบ', onclick: () => { if (confirm('ลบเรื่องนี้ออกจากเครื่อง?')) { store.set('cases', store.get('cases', []).filter(x => x.id !== c.id)); renderList(); } } })));
-  }) : [el('section', {}, el('h2', { textContent: 'ยังไม่มีเรื่อง' }), el('p', { textContent: 'เรื่องที่กดแชร์หรือคัดลอกจะมาอยู่ตรงนี้ เก็บในเครื่องนี้เท่านั้น' }))]));
+  }) : [el('section', {}, el('h2', { textContent: 'ยังไม่มีเรื่อง' }), el('p', { textContent: 'เรื่องที่กดส่ง แชร์ หรือคัดลอกจะมาอยู่ตรงนี้ เก็บในเครื่องนี้เท่านั้น' }))]));
 }
 function reset() {
   run++; shots?.forEach(s => URL.revokeObjectURL(s.url));
