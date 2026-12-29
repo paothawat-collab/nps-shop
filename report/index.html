@@ -54,6 +54,11 @@ video{width:100%;max-height:60vh;border-radius:.5rem;background:#000;display:blo
 .check{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;font-weight:600;cursor:pointer}
 .check input{width:1.375rem;height:1.375rem;min-height:0;flex:none;accent-color:#15181b}
 @media(prefers-color-scheme:dark){.check input{accent-color:var(--sign)}}
+.fields{border:1.5px solid var(--line);border-radius:.5rem}
+.fields>div{display:flex;align-items:center;gap:.75rem;padding:.5rem .5rem .5rem .75rem}
+.fields>div+div{border-top:1px solid var(--line)}
+.fields p{flex:1;min-width:0;overflow-wrap:anywhere}
+.fields .btn{flex:none}
 /* ป้ายทะเบียน: ช่องกรอกหน้าตาเหมือนป้ายจริง เทียบกับภาพที่ตัดมาได้ทันที */
 .plate{background:#fff;color:#111;border:3px solid #111;border-radius:.625rem;padding:.5rem;display:grid;justify-items:center;max-width:20rem;width:100%;margin-inline:auto}
 .plate input{border:0;background:none;color:#111;text-align:center;font-weight:700;font-size:2.25rem;line-height:1.2;padding:0;min-height:3.5rem}
@@ -147,12 +152,14 @@ summary::before{content:"▸";margin-right:.5rem}details[open]>summary::before{c
     <button class="btn small" id="redo" hidden>ร่างใหม่จากข้อมูลด้านบน</button>
     <div id="claimbox" hidden style="display:grid;gap:.75rem">
       <ol>
-        <li>กดปุ่มด้านล่าง ข้อความจะถูกคัดลอก แล้วเว็บของขนส่งจะเปิดขึ้น</li>
-        <li>ครั้งแรกให้ลงทะเบียน หรือเข้าด้วยแอป ThaID</li>
-        <li>วางข้อความ แนบรูปหรือคลิปต้นฉบับ แล้วระบุว่าขอรับเงินสินบน</li>
+        <li>เปิดเว็บขนส่ง ครั้งแรกให้ลงทะเบียน หรือเข้าด้วยแอป ThaID</li>
+        <li>กลับมาคัดลอกทีละช่องไปวางในฟอร์ม</li>
+        <li>แนบรูปหรือคลิปต้นฉบับ แล้วระบุว่าขอรับเงินสินบน</li>
         <li>กรอกข้อมูลผู้แจ้งและเลขบัญชีในเว็บขนส่งเท่านั้น ที่นี่ไม่ต้องใส่</li>
       </ol>
       <button class="btn main" id="claimgo">คัดลอกแล้วเปิดเว็บขนส่ง</button>
+      <div id="fields" class="fields"></div>
+      <button class="btn" id="keep">ยังลงทะเบียนไม่ได้ เก็บเรื่องไว้ก่อน</button>
       <button class="btn" id="saveframes" hidden>บันทึกภาพที่จับจากคลิปลงเครื่อง</button>
       <p class="soft">ได้เงินหลังผู้ทำผิดจ่ายค่าปรับแล้ว คิด 50% ของส่วนที่เหลือหลังหักเข้ารัฐ จึงน้อยกว่าครึ่งของค่าปรับเต็ม ถ้าหลักฐานไม่พอหรือไม่เข้าเงื่อนไขจะไม่ได้</p>
     </div>
